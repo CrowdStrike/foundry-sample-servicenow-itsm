@@ -36,7 +36,7 @@ Before using the ServiceNow ITSM and SIR app, ensure you have:
 - Create a new dedicated service account
 - Assign the role created in Step 1 to this user
 - Best practice: Use a descriptive User ID (e.g., `falcon_user`), and Name (e.g., "Falcon Integration")
-- If you use Basic Authentication, check **Web service access only** on the user record. Recent ServiceNow releases restrict Basic Authentication API calls from users who can log in to the UI, and a web service access only account is allowed through. See [Troubleshooting](#troubleshooting) for details.
+- If you use Basic Authentication, check **Web service access only** on the user record. Recent ServiceNow releases block Basic Authentication API calls from users who can log in to the UI, but they still accept them from web service access only accounts. See [Troubleshooting](#troubleshooting) for details.
 
 ### Step 3. Configure Required ACLs
 
@@ -46,9 +46,9 @@ The following ACLs must be created for the User Role from Step 1.
 - `incident` (reads and writes) - allows Falcon to create incidents in ServiceNow
 - `sn_si_incident` (reads and writes) - allows Falcon to create incidents in the ServiceNow Incident Response module (if your use-case needs it)
 - `sys_user_group` (read-only) - allows Falcon to display a list of possible Assignment Groups in the UI
-- `sys_choice.*` - allows Falcon to display ServiceNow incident configuration options like Priority, Impact, Urgency, and more. Falcon also reads `sys_choice` to test the connection when you install the app, so the install fails without this access.
+- `sys_choice.*` - allows Falcon to display ServiceNow incident configuration options like Priority, Impact, Urgency, and more. Falcon also reads `sys_choice` to test the connection when you install the app, so installation fails without this access.
 
-If you'd rather use out-of-box roles than create ACLs, assign `itil` (read and write access to incidents and assignment groups) and `personalize_choices` (read access to `sys_choice`) to the service account. `itil` doesn't include `sys_choice` access on its own. SIR tickets also need a role with read and write access to `sn_si_incident`.
+If you'd rather use out-of-box roles than create ACLs, give the service account `itil` for incidents and assignment groups, plus `personalize_choices` for `sys_choice`. You need both, because `itil` can't read `sys_choice`. For SIR tickets, the account also needs a role that can read and write `sn_si_incident`.
 
 ## Use Cases
 
@@ -539,16 +539,16 @@ When creating the ServiceNow connection, select **OAuth 2.0 JWT Bearer** and pro
 
 ### Installation fails with "(403). The provided configuration is invalid"
 
-When you install the app, Falcon tests the connection by reading `sys_choice` from your ServiceNow instance with the credentials you entered. A 403 means ServiceNow rejected that request. With Basic Authentication, the two common causes are:
+When you install the app, Falcon tests the connection by reading `sys_choice` from your ServiceNow instance with the credentials you entered. If ServiceNow rejects that request, Falcon shows this 403. With Basic Authentication, there are two common causes.
 
-1. **ServiceNow's Basic Authentication restriction.** Recent ServiceNow releases block Basic Authentication API calls from users who can log in to the UI, such as `admin`, even when the password is correct. The instance's system log shows a message like `denied basic-auth API call for interactive-login user`. Use a dedicated service account with **Web service access only** checked, as described in [ServiceNow Service Account Setup](#servicenow-service-account-setup). Alternatively, a ServiceNow admin can grant the `snc_basic_auth_api_access` role to the account. You can also switch to [OAuth 2.0 Client Credentials](#oauth-20-client-credentials-configuration), which calls the API with bearer tokens instead of Basic Authentication.
-2. **No read access to `sys_choice`.** The `itil` role doesn't include it. Add the `sys_choice.*` ACL from Step 3 or assign the `personalize_choices` role.
+1. ServiceNow blocked the account from using Basic Authentication. Recent releases do this for users who can log in to the UI, such as `admin`, even when the password is correct, and the instance's system log shows a message like `denied basic-auth API call for interactive-login user`. The fix is a dedicated service account with **Web service access only** checked, as described in [ServiceNow Service Account Setup](#servicenow-service-account-setup). A ServiceNow admin can instead grant the `snc_basic_auth_api_access` role to the account you have, or you can switch to [OAuth 2.0 Client Credentials](#oauth-20-client-credentials-configuration), which calls the API with bearer tokens instead of Basic Authentication.
+2. The account can't read `sys_choice`. This happens when it only has `itil`. Add the `sys_choice.*` ACL from Step 3, or assign the `personalize_choices` role.
 
-To check the credentials outside Falcon, call the same endpoint the connection test uses:
+To tell the two apart, call the same endpoint the connection test uses:
 
 ```shell
 curl -u 'falcon_user:<password>' -H 'Accept: application/json' \
   'https://<instance>.service-now.com/api/now/table/sys_choice?name=task&element=impact&sysparm_limit=1'
 ```
 
-A 401 points to the Basic Authentication restriction or a wrong password. A 403 with `Insufficient rights to query records` points to missing `sys_choice` access. A 200 means the account is ready to use.
+A 401 means the Basic Authentication restriction or a wrong password. A 403 with `Insufficient rights to query records` means the account can't read `sys_choice`. A 200 means the connection test will pass.
