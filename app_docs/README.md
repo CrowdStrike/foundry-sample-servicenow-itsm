@@ -15,6 +15,8 @@ The ServiceNow ITSM and SIR App is a Foundry application that facilitates integr
 - OAuth 2.0 Client Credentials grant
 - OAuth 2.0 JWT Bearer grant
 
+For Basic Authentication, use a dedicated ServiceNow service account with **Web service access only** checked. Recent ServiceNow releases block Basic Authentication API calls from users who can log in to the UI, such as `admin`. The account also needs read access to `sys_choice`, which Falcon uses to test the connection during installation. Without either one, installation fails with "(403). The provided configuration is invalid." See [ServiceNow Service Account Setup](https://github.com/CrowdStrike/foundry-sample-servicenow-itsm/blob/main/USERDOCS.md#servicenow-service-account-setup) for the required roles and ACLs.
+
 ## Documentation
 - The source code for this app can be found on GitHub: [https://github.com/CrowdStrike/foundry-sample-servicenow-itsm](https://github.com/CrowdStrike/foundry-sample-servicenow-itsm)
 - Detailed component overview: [https://github.com/CrowdStrike/foundry-sample-servicenow-itsm/blob/main/COMPONENTS.md](https://github.com/CrowdStrike/foundry-sample-servicenow-itsm/blob/main/COMPONENTS.md)
