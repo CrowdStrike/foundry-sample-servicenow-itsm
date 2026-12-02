@@ -13,7 +13,14 @@ import (
 	"github.com/crowdstrike/gofalcon/falcon/client"
 	"github.com/crowdstrike/gofalcon/falcon/client/api_integrations"
 	"github.com/crowdstrike/gofalcon/falcon/models"
+	"github.com/go-openapi/runtime"
 )
+
+// sendJSON makes ExecuteCommand send its body as JSON. The operation also lists multipart/form-data,
+// and go-openapi/runtime picks multipart whenever it's listed, which fails because the body is JSON.
+func sendJSON(op *runtime.ClientOperation) {
+	op.ConsumesMediaTypes = []string{"application/json"}
+}
 
 const (
 	ExternalSystemIDServiceNowIncident    = "servicenow_incident"
@@ -257,7 +264,7 @@ func (h *Handler) createIncident(
 		Context: ctx,
 	}
 
-	execResp, err := falconClient.APIIntegrations.ExecuteCommand(execCmdParams)
+	execResp, err := falconClient.APIIntegrations.ExecuteCommand(execCmdParams, sendJSON)
 	if err != nil {
 		errMsg := fmt.Sprintf("failed to execute command: %v", err)
 		return fdk.ErrResp(fdk.APIError{Code: http.StatusInternalServerError, Message: errMsg})
