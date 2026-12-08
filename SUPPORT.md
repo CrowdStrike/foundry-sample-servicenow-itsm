@@ -1,4 +1,4 @@
-![CrowdStrike Falcon](/images/project/cs-logo.png?raw=true)
+![CrowdStrike Falcon](/images/cs-logo.png?raw=true)
 
 # Repository Support
 

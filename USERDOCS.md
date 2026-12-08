@@ -1,3 +1,5 @@
+![CrowdStrike Falcon](/images/cs-logo.png?raw=true)
+
 # User Documentation
 
 ## High-Level Overview
