@@ -1,3 +1,5 @@
+![CrowdStrike Falcon](/images/cs-logo.png?raw=true)
+
 # Components
 
 ## Actions
