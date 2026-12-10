@@ -4,11 +4,11 @@ End-to-end tests for the ServiceNow ITSM Foundry app using Playwright.
 
 ## Tests Included
 
-- **Workflow Verification**: Verifies that the app's workflows are deployed and accessible in Fusion SOAR
+- **Workflow Action Verification**: Verifies that the app's five ITSM Helper actions are available in the Falcon Fusion workflow builder
 
 ## About This App
 
-This app synchronizes ServiceNow Configuration Management Database (CMDB) configuration rules with Identity Protection policies. It includes two workflows for synchronizing policy rules and managing checkpoints. The E2E tests verify that both workflows are properly deployed and discoverable.
+This app adds workflow actions for creating and managing ServiceNow ITSM and Security Incident Response (SIR) incidents, tracking mappings between Falcon and ServiceNow entities, and throttling workflow runs. It ships no workflows of its own, so you use its actions in workflows you build. The E2E tests verify that each action is installed and opens in the workflow builder.
 
 ## Setup
 
@@ -51,9 +51,10 @@ SERVICENOW_PASSWORD=your-servicenow-password
 ## Test Flow
 
 1. **Setup**: Authenticates and installs the app
-2. **Workflow Verification**:
-   - Searches for both workflows
-   - Verifies both workflows are discoverable in Fusion SOAR
+2. **Workflow Action Verification**:
+   - Creates an on-demand workflow in the Falcon Fusion workflow builder
+   - Searches for each ITSM Helper action (Check if external entity exists, Establish mapping, Create Incident, Create SIR Incident, Throttle)
+   - Verifies that each action's details panel opens
 3. **Teardown**: Uninstalls the app
 
 ## CI/CD
